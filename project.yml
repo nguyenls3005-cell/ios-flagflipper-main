@@ -31,6 +31,7 @@ targets:
       - path: Vendor/Lara/kexploit/pe/vfs.m
       - path: Vendor/Terminus/krw
       - path: Vendor/Terminus/kaslr
+      - path: Vendor/Terminus/kpf
       - path: Vendor/Terminus/libgrabkernel2/src
       - path: Vendor/Terminus/partial/src
       - path: Vendor/Terminus/resources
