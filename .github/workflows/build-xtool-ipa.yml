@@ -9,15 +9,17 @@ on:
 
 jobs:
   build:
-    name: Build iOS App (Simulator)
-    runs-on: macos-latest
+    name: Build iOS App (Device)
+    runs-on: xcode-27
 
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Show Xcode version
-        run: xcodebuild -version
+      - name: Select Xcode 27.2
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+          xcodebuild -version
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -28,25 +30,30 @@ jobs:
             xcodegen generate
           fi
 
-      - name: Build for iOS Simulator (override ARCHS)
+      - name: Build for iOS Device
         run: |
           xcodebuild \
             -project FlagFlipper.xcodeproj \
             -scheme FlagFlipper \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -configuration Debug \
             -derivedDataPath build \
-            ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Upload .app artifact
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Debug-iphoneos/FlagFlipper.app Payload/
+          zip -r FlagFlipper.ipa Payload
+
+      - name: Upload .ipa artifact
         uses: actions/upload-artifact@v4
         with:
-          name: FlagFlipper-simulator
-          path: build/Build/Products/Debug-iphonesimulator/*.app
+          name: FlagFlipper-device-ipa
+          path: FlagFlipper.ipa
           if-no-files-found: error
