@@ -1,0 +1,52 @@
+name: Build FlagFlipper
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build iOS App (Simulator)
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Regenerate Xcode project
+        run: |
+          if [ -f project.yml ]; then
+            xcodegen generate
+          fi
+
+      - name: Build for iOS Simulator (override ARCHS)
+        run: |
+          xcodebuild \
+            -project FlagFlipper.xcodeproj \
+            -scheme FlagFlipper \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug \
+            -derivedDataPath build \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Upload .app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlagFlipper-simulator
+          path: build/Build/Products/Debug-iphonesimulator/*.app
+          if-no-files-found: error
