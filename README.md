@@ -196,3 +196,4 @@ under GPL-3.0 with exceptions, together with its MIT-licensed
 `libgrabkernel2` and `partial` dependencies. See
 [`Vendor/Terminus/VENDORED.md`](Vendor/Terminus/VENDORED.md) and
 [`Vendor/Terminus/LICENSE.txt`](Vendor/Terminus/LICENSE.txt).
+Thanks @romashkatea for this project , very thanks
